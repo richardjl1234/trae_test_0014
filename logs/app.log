@@ -1,0 +1,28 @@
+2026-05-02 20:24:16,963 - plugin_manager - INFO - Started watching plugin directory: plugins
+2026-05-02 20:25:21,486 - plugin_manager - INFO - Started watching plugin directory: /home/richard/shared/jianglei/trae/trae_test_0014/plugins
+2026-05-02 20:25:48,939 - plugin.HelloWorldPlugin - INFO - HelloWorldPlugin loaded
+2026-05-02 20:25:48,939 - plugin.HelloWorldPlugin - INFO - Plugin 'hello_world' loaded successfully
+2026-05-02 20:25:48,939 - plugin_manager - INFO - Plugin loaded event: hello_world
+2026-05-02 20:25:48,939 - plugin.TimerPlugin - INFO - TimerPlugin loaded
+2026-05-02 20:25:48,939 - plugin.TimerPlugin - INFO - Plugin 'timer_plugin' loaded successfully
+2026-05-02 20:25:48,939 - plugin_manager - INFO - Plugin loaded event: timer_plugin
+2026-05-02 20:25:48,940 - plugin.EventDemoPlugin - INFO - EventDemoPlugin loaded - subscribed to plugin.loaded events
+2026-05-02 20:25:48,940 - plugin.EventDemoPlugin - INFO - Plugin 'event_demo' loaded successfully
+2026-05-02 20:25:48,940 - plugin_manager - INFO - Plugin loaded event: event_demo
+2026-05-02 20:25:48,940 - plugin_manager - INFO - Started watching plugin directory: /home/richard/shared/jianglei/trae/trae_test_0014/backend/plugins
+2026-05-02 20:26:07,405 - plugin.TimerPlugin - INFO - TimerPlugin started - will log every 5 seconds
+2026-05-02 20:26:07,405 - plugin.TimerPlugin - INFO - Timer tick #1
+2026-05-02 20:26:07,405 - plugin.TimerPlugin - INFO - Plugin 'timer_plugin' started successfully
+2026-05-02 20:26:07,405 - plugin_manager - INFO - Plugin started event: timer_plugin
+2026-05-02 20:26:12,410 - plugin.TimerPlugin - INFO - Timer tick #2
+2026-05-02 20:26:17,415 - plugin.TimerPlugin - INFO - Timer tick #3
+2026-05-02 20:26:22,420 - plugin.TimerPlugin - INFO - Timer tick #4
+2026-05-02 20:26:27,423 - plugin.TimerPlugin - INFO - Timer tick #5
+2026-05-02 20:26:32,428 - plugin.TimerPlugin - INFO - Timer tick #6
+2026-05-02 20:26:37,434 - plugin.TimerPlugin - INFO - Timer tick #7
+2026-05-02 20:26:42,436 - plugin.TimerPlugin - INFO - Timer tick #8
+2026-05-02 20:26:47,442 - plugin.TimerPlugin - INFO - Timer tick #9
+2026-05-02 20:26:52,447 - plugin.TimerPlugin - INFO - Timer tick #10
+2026-05-02 20:26:57,452 - plugin.TimerPlugin - INFO - Timer tick #11
+2026-05-02 20:27:02,457 - plugin.TimerPlugin - INFO - Timer tick #12
+2026-05-02 20:27:07,463 - plugin.TimerPlugin - INFO - Timer tick #13

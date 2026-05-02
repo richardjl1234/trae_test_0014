@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plugin Manager Console</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        .scan-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .scan-btn:hover {
+            background: #45a049;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .panel-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-header h2 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .plugin-list {
+            list-style: none;
+        }
+        .plugin-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .plugin-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .plugin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .plugin-name {
+            font-weight: 600;
+            color: #333;
+        }
+        .plugin-version {
+            font-size: 12px;
+            color: #666;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .plugin-description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .plugin-status {
+            display: inline-block;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .status-running {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-stopped {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-loaded {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .plugin-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        .btn-start {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+        .btn-load {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-unload {
+            background: #ff9800;
+            color: white;
+        }
+        .btn-reload {
+            background: #9c27b0;
+            color: white;
+        }
+        .logs-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 400px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-y: auto;
+        }
+        .clear-logs-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .clear-logs-btn:hover {
+            background: #5a6268;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success {
+            background: #4CAF50;
+        }
+        .toast.error {
+            background: #f44336;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Plugin Management Console</h1>
+            <button class="scan-btn" onclick="scanPlugins()">Scan Plugins</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Plugins</h2>
+                    <span id="plugin-count">0 plugins</span>
+                </div>
+                <div class="panel-body">
+                    <ul id="plugin-list" class="plugin-list">
+                        <li class="loading">Loading plugins...</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Logs</h2>
+                    <button class="clear-logs-btn" onclick="clearLogs()">Clear Logs</button>
+                </div>
+                <div class="panel-body">
+                    <div id="logs-container" class="logs-container">Loading logs...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        async function fetchPlugins() {
+            try {
+                const response = await fetch(`${API_BASE}/plugins`);
+                const data = await response.json();
+                renderPlugins(data.plugins);
+            } catch (error) {
+                showToast('Failed to fetch plugins', 'error');
+            }
+        }
+
+        async function fetchLogs() {
+            try {
+                const response = await fetch(`${API_BASE}/logs?max_lines=200`);
+                const data = await response.json();
+                document.getElementById('logs-container').textContent = data.logs || 'No logs';
+            } catch (error) {
+                document.getElementById('logs-container').textContent = 'Failed to load logs';
+            }
+        }
+
+        async function scanPlugins() {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/scan`, { method: 'POST' });
+                const data = await response.json();
+                showToast(`Found ${data.found.length} plugins`, 'success');
+                await fetchPlugins();
+            } catch (error) {
+                showToast('Failed to scan plugins', 'error');
+            }
+        }
+
+        async function loadPlugin(name) {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/${name}/load`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, data.status === 'success' ? 'success' : 'error');
+                await fetchPlugins();
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to load plugin', 'error');
+            }
+        }
+
+        async function unloadPlugin(name) {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/${name}/unload`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, data.status === 'success' ? 'success' : 'error');
+                await fetchPlugins();
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to unload plugin', 'error');
+            }
+        }
+
+        async function startPlugin(name) {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/${name}/start`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, data.status === 'success' ? 'success' : 'error');
+                await fetchPlugins();
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to start plugin', 'error');
+            }
+        }
+
+        async function stopPlugin(name) {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/${name}/stop`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, data.status === 'success' ? 'success' : 'error');
+                await fetchPlugins();
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to stop plugin', 'error');
+            }
+        }
+
+        async function reloadPlugin(name) {
+            try {
+                const response = await fetch(`${API_BASE}/plugins/${name}/reload`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, data.status === 'success' ? 'success' : 'error');
+                await fetchPlugins();
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to reload plugin', 'error');
+            }
+        }
+
+        async function clearLogs() {
+            try {
+                const response = await fetch(`${API_BASE}/logs/clear`, { method: 'POST' });
+                const data = await response.json();
+                showToast(data.message, 'success');
+                await fetchLogs();
+            } catch (error) {
+                showToast('Failed to clear logs', 'error');
+            }
+        }
+
+        function renderPlugins(plugins) {
+            const list = document.getElementById('plugin-list');
+            const count = document.getElementById('plugin-count');
+            
+            if (!plugins || plugins.length === 0) {
+                list.innerHTML = '<li class="loading">No plugins found</li>';
+                count.textContent = '0 plugins';
+                return;
+            }
+            
+            count.textContent = `${plugins.length} plugins`;
+            list.innerHTML = plugins.map(plugin => `
+                <li class="plugin-item">
+                    <div class="plugin-header">
+                        <span class="plugin-name">${plugin.name}</span>
+                        <span class="plugin-version">v${plugin.version}</span>
+                    </div>
+                    <p class="plugin-description">${plugin.description || 'No description'}</p>
+                    <span class="plugin-status status-${plugin.state}">${plugin.state.toUpperCase()}</span>
+                    <div class="plugin-actions">
+                        ${plugin.state === 'unloaded' ? `<button class="action-btn btn-load" onclick="loadPlugin('${plugin.name}')">Load</button>` : ''}
+                        ${plugin.state === 'loaded' || plugin.state === 'stopped' ? `<button class="action-btn btn-start" onclick="startPlugin('${plugin.name}')">Start</button>` : ''}
+                        ${plugin.state === 'running' ? `<button class="action-btn btn-stop" onclick="stopPlugin('${plugin.name}')">Stop</button>` : ''}
+                        ${plugin.state !== 'unloaded' ? `<button class="action-btn btn-unload" onclick="unloadPlugin('${plugin.name}')">Unload</button>` : ''}
+                        ${plugin.state !== 'unloaded' ? `<button class="action-btn btn-reload" onclick="reloadPlugin('${plugin.name}')">Reload</button>` : ''}
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchPlugins();
+            fetchLogs();
+            setInterval(fetchLogs, 3000);
+        });
+    </script>
+</body>
+</html>
